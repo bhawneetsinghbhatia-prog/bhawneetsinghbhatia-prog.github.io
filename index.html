@@ -547,6 +547,8 @@ body.dark .bar-track { background: #3a3a3c; }
 .nt-topic-toggle { color: var(--text-secondary); font-size: 0.85rem; transition: transform .22s ease; flex-shrink: 0; }
 .nt-topic-toggle.collapsed { transform: rotate(-90deg); }
 .nt-topic-actions { display: flex; align-items: center; gap: 2px; margin-left: 4px; }
+.nt-move-btn { font-size: 0.72rem; padding: 5px 6px; }
+.nt-move-btn:disabled { opacity: .25; cursor: default; background: none; }
 
 /* Subtopics area */
 .nt-subtopics { display: flex; flex-direction: column; gap: 0; }
@@ -1524,11 +1526,13 @@ function startApp(user) {
   loadEmployees(user.uid);
   loadNotes(user.uid);
   if (unsubscribe) unsubscribe();
+  _recurFixDone = false;
   const sb = document.getElementById('syncBadge');
   if (sb) sb.textContent = '⟳ Syncing…';
   unsubscribe = db.collection('users').doc(user.uid).collection('tasks').orderBy('created','desc').onSnapshot(async snap => {
     tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     if (sb) sb.textContent = '● Live Sync';
+    fixRecurringDates(); // before auto-trash, so it uses the corrected end dates
     await autoTrashExpiredRecurring();
     if (new URLSearchParams(location.search).get('due') === 'today') sectionFilter = 'today';
     renderAll();
@@ -1989,6 +1993,51 @@ async function saveRecurringTask() {
     showToast(`🔄 ${occurrences.length} recurring task instance(s) created!`, '#a855f7');
     closeRecurModal();
   } catch(e) { showToast('Error: ' + e.message, '#ef4444'); }
+}
+
+// ── Repair recurring tasks saved before the IST date fix ─────────────
+// The old code saved every occurrence one day early (UTC conversion) and let a 29th-31st start
+// spill into the next month. Each task keeps the date originally picked (recurOriginalStart),
+// so the correct dates can be recomputed. A task is changed only if its dates still equal what
+// the old code produced — an occurrence edited by hand, or created after the fix, is left alone.
+function recurringDateFixes(list) {
+  const oldStr = d => d.toISOString().slice(0, 10); // the old (UTC) conversion
+  const fixes = [];
+  list.forEach(t => {
+    if (!t.isRecurring || !t.recurOriginalStart || t.recurMonthIndex == null) return;
+    const i = Number(t.recurMonthIndex), iv = Number(t.recurInterval), dur = Number(t.recurDurationDays);
+    if (!(iv >= 1) || !(dur >= 1) || !(i >= 0)) return;
+    const base = new Date(t.recurOriginalStart + 'T00:00:00');
+    if (isNaN(base)) return;
+    const oldStart = new Date(base.getFullYear(), base.getMonth() + i * iv, base.getDate());
+    const oldEnd = new Date(oldStart); oldEnd.setDate(oldEnd.getDate() + dur - 1);
+    if (t.startDate !== oldStr(oldStart) || t.endDate !== oldStr(oldEnd)) return;
+    const occ = computeOccurrences(t.recurOriginalStart, dur, i + 1, iv)[i];
+    if (occ.startDate === t.startDate && occ.endDate === t.endDate) return;
+    fixes.push({ id: t.id, startDate: occ.startDate, endDate: occ.endDate });
+  });
+  return fixes;
+}
+
+let _recurFixDone = false;
+function fixRecurringDates() {
+  if (_recurFixDone || !auth?.currentUser) return;
+  _recurFixDone = true;
+  const fixes = recurringDateFixes(tasks);
+  if (!fixes.length) return;
+  // Correct the local copy now (auto-trash and the list use it); write to the cloud in the background
+  fixes.forEach(f => { const t = tasks.find(x => x.id === f.id); if (t) { t.startDate = f.startDate; t.endDate = f.endDate; t.date = f.endDate; } });
+  const col = db.collection('users').doc(auth.currentUser.uid).collection('tasks');
+  (async () => {
+    for (let k = 0; k < fixes.length; k += 400) {
+      const batch = db.batch();
+      fixes.slice(k, k + 400).forEach(f => batch.update(col.doc(f.id), { startDate: f.startDate, endDate: f.endDate, date: f.endDate }));
+      await batch.commit();
+    }
+  })().then(
+    () => showToast(`Corrected the dates of ${fixes.length} recurring task${fixes.length === 1 ? '' : 's'} ✓`, '#a855f7'),
+    e => { _recurFixDone = false; showToast('Could not correct recurring task dates: ' + e.message, '#ef4444'); }
+  );
 }
 
 async function autoTrashExpiredRecurring() {
@@ -2777,11 +2826,13 @@ function loadNotes(uid) {
       // Rebuild notesTopics while preserving local collapsed state
       const prevCollapsed = {};
       notesTopics.forEach(t => { prevCollapsed[t.id] = t.collapsed; });
-      notesTopics = snap.docs.map(d => {
+      notesTopics = snap.docs.map((d, idx) => {
         const data = d.data();
         return {
           id: d.id,
           title: data.title || '',
+          order: typeof data.order === 'number' ? data.order : null, // set by Move up/down
+          _idx: idx, // creation position — the order for topics never moved
           color: data.color || NT_COLORS[5],
           deleted: data.deleted || false,
           subtopics: (data.subtopics || []).map(s => ({
@@ -2794,12 +2845,40 @@ function loadNotes(uid) {
           collapsed: prevCollapsed[d.id] !== undefined ? prevCollapsed[d.id] : true
         };
       });
+      sortNotesTopics();
       renderNotes();
     }, err => console.warn('Notes sync error:', err));
 }
 
 function ntUid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// ── Topic order ────────────────────────────────────────────────────
+const ntSortKey = t => (t.order ?? t._idx ?? 0);
+function sortNotesTopics() {
+  notesTopics.sort((a, b) => ntSortKey(a) - ntSortKey(b) || (a._idx ?? 0) - (b._idx ?? 0));
+}
+function ntNextOrder() {
+  return notesTopics.reduce((m, t) => Math.max(m, ntSortKey(t)), -1) + 1;
+}
+// Swap a topic with its neighbour (dir -1 = up, +1 = down) among the topics on screen,
+// then renumber them 0..n-1 so every topic has a stored position.
+async function ntMoveTopic(topicId, dir) {
+  if (!auth?.currentUser) return;
+  const active = notesTopics.filter(t => !t.deleted);
+  const i = active.findIndex(t => t.id === topicId), j = i + dir;
+  if (i < 0 || j < 0 || j >= active.length) return;
+  [active[i], active[j]] = [active[j], active[i]];
+  const col = db.collection('users').doc(auth.currentUser.uid).collection('notes');
+  const batch = db.batch();
+  let changed = 0;
+  active.forEach((t, k) => { if (t.order !== k) { t.order = k; batch.update(col.doc(t.id), { order: k }); changed++; } });
+  sortNotesTopics();
+  renderNotes(); // show the new order straight away
+  if (!changed) return;
+  try { await batch.commit(); }
+  catch (e) { showToast('Could not save the new order: ' + e.message, '#ef4444'); }
 }
 
 async function ntSaveTopic(topicId, title, color) {
@@ -2809,7 +2888,7 @@ async function ntSaveTopic(topicId, title, color) {
   if (topicId) {
     await col.doc(topicId).update({ title, color });
   } else {
-    await col.add({ title, color, subtopics: [], created: firebase.firestore.FieldValue.serverTimestamp() });
+    await col.add({ title, color, subtopics: [], order: ntNextOrder(), created: firebase.firestore.FieldValue.serverTimestamp() });
   }
 }
 
@@ -3066,6 +3145,9 @@ function renderNotes() {
   // Render active topic cards
   filtered.forEach(topic => {
     const isCollapsed = topic.collapsed && !query;
+    // Moving is off while searching (only some topics are shown); ends of the list can't move further
+    const pos = activeTopics.findIndex(t => t.id === topic.id);
+    const canUp = !query && pos > 0, canDown = !query && pos < activeTopics.length - 1;
     const card = document.createElement('div');
     card.className = 'nt-topic-card';
     card.dataset.topicId = topic.id;
@@ -3076,6 +3158,8 @@ function renderNotes() {
         <span class="nt-topic-name">${escapeHtml(topic.title)}</span>
         <span class="nt-topic-count">${subCount} subtopic${subCount !== 1 ? 's' : ''}</span>
         <div class="nt-topic-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn nt-move-btn" title="Move up" aria-label="Move topic up" ${canUp ? '' : 'disabled'} onclick="ntMoveTopic('${topic.id}', -1)">▲</button>
+          <button class="icon-btn nt-move-btn" title="Move down" aria-label="Move topic down" ${canDown ? '' : 'disabled'} onclick="ntMoveTopic('${topic.id}', 1)">▼</button>
           <button class="icon-btn" title="Edit topic" onclick="openTopicModal('${topic.id}')">✏️</button>
           <button class="icon-btn del" title="Move to trash" onclick="confirmDeleteTopic('${topic.id}')">🗑️</button>
         </div>
