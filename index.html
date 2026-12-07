@@ -805,7 +805,6 @@ body.dark .nt-copy-tooltip { background: #f5f5f7; color: #1d1d1f; }
           Sign in with Google
         </button>
         <div class="login-note">Your tasks are securely stored in Google Firebase.</div>
-        <button class="btn-reset-config" onclick="resetConfig()">⚙️ Change Firebase Config</button>
       </div>
     </div>
   </div>
@@ -988,21 +987,21 @@ body.dark .nt-copy-tooltip { background: #f5f5f7; color: #1d1d1f; }
           <div class="rp-field">
             <span class="rp-field-label">ROI (%)</span>
             <div class="rp-field-input-wrap">
-              <input type="number" id="roi" value="8.30" min="0.01" max="50" step="0.01" oninput="debouncedRecalc()">
+              <input type="number" id="roi" value="" min="0.01" max="50" step="0.01" placeholder="e.g. 8.30" oninput="debouncedRecalc()">
               <span class="rp-field-unit">% p.a.</span>
             </div>
           </div>
           <div class="rp-field">
             <span class="rp-field-label">Term</span>
             <div class="rp-field-input-wrap">
-              <input type="number" id="term" value="132" min="1" max="360" step="1" oninput="onTermChange()">
+              <input type="number" id="term" value="" min="1" max="360" step="1" placeholder="e.g. 120" oninput="onTermChange()">
               <span class="rp-field-unit">months</span>
             </div>
           </div>
           <div class="rp-field">
             <span class="rp-field-label">Moratorium</span>
             <div class="rp-field-input-wrap">
-              <input type="number" id="mora" value="12" min="0" step="1" oninput="onMoraChange()">
+              <input type="number" id="mora" value="" min="0" step="1" placeholder="0" oninput="onMoraChange()">
               <span class="rp-field-unit">months</span>
             </div>
           </div>
@@ -1018,11 +1017,11 @@ body.dark .nt-copy-tooltip { background: #f5f5f7; color: #1d1d1f; }
           <div class="emi-box">
             <div>
               <div class="emi-label">Computed EMI</div>
-              <div class="emi-computed" id="emi-display">₹1,72,086</div>
+              <div class="emi-computed" id="emi-display">—</div>
             </div>
             <div style="text-align:right">
               <div class="emi-label">Monthly Rate</div>
-              <div style="font-size:15px;font-weight:600;color:var(--text-secondary)" id="monthly-rate-display">0.6917%</div>
+              <div style="font-size:15px;font-weight:600;color:var(--text-secondary)" id="monthly-rate-display">—</div>
             </div>
           </div>
         </div>
@@ -1042,8 +1041,8 @@ body.dark .nt-copy-tooltip { background: #f5f5f7; color: #1d1d1f; }
         <div id="disb-body">
           <div class="disb-row" id="disb-row-1">
             <span class="disb-no">1</span>
-            <input type="date" id="disb-date-1" value="2022-10-31" onchange="recalculate()">
-            <input type="number" id="disb-amt-1" value="14000000" min="0" step="1" placeholder="0" onchange="recalculate()">
+            <input type="date" id="disb-date-1" value="" onchange="recalculate()">
+            <input type="number" id="disb-amt-1" value="" min="0" step="1" placeholder="0" onchange="recalculate()">
             <div class="disb-del-cell"></div>
           </div>
         </div>
@@ -1051,7 +1050,7 @@ body.dark .nt-copy-tooltip { background: #f5f5f7; color: #1d1d1f; }
           <button class="btn-add-disb" onclick="addDisbRow()">＋ Add Disbursement</button>
           <div class="disb-total-wrap">
             <span class="disb-total-label">Total</span>
-            <span class="disb-total-val" id="total-disb">₹1,40,00,000</span>
+            <span class="disb-total-val" id="total-disb">—</span>
           </div>
         </div>
       </div>
@@ -1086,23 +1085,23 @@ body.dark .nt-copy-tooltip { background: #f5f5f7; color: #1d1d1f; }
   </div>
 
   <div class="rp-recalc-bar">
-    <span class="rp-recalc-hint" id="recalc-hint">Schedule updated for <span id="hint-rows">132</span> instalments</span>
+    <span class="rp-recalc-hint" id="recalc-hint">Schedule updated for <span id="hint-rows">—</span> instalments</span>
     <div style="display:flex;gap:8px;align-items:center">
       <span style="font-size:12px;color:var(--text-tertiary)">Maturity:</span>
-      <span style="font-size:13px;font-weight:600;color:var(--text-primary)" id="maturity-display">30 Sep 2033</span>
+      <span style="font-size:13px;font-weight:600;color:var(--text-primary)" id="maturity-display">—</span>
     </div>
   </div>
 
   <div class="rp-summary-bar">
-    <div class="rp-stat-card"><div class="rp-stat-label">Total Loan</div><div class="rp-stat-value" id="s-loan">₹1.40 Cr</div><div class="rp-stat-sub" id="s-loan-sub">Disbursed 31 Oct 2022</div></div>
+    <div class="rp-stat-card"><div class="rp-stat-label">Total Loan</div><div class="rp-stat-value" id="s-loan">—</div><div class="rp-stat-sub" id="s-loan-sub">—</div></div>
     <div class="rp-stat-card"><div class="rp-stat-label">Total Interest</div><div class="rp-stat-value" id="s-interest">—</div><div class="rp-stat-sub">Over full loan tenure</div></div>
     <div class="rp-stat-card"><div class="rp-stat-label">Total Outflow</div><div class="rp-stat-value" id="s-outflow">—</div><div class="rp-stat-sub">Principal + Interest</div></div>
-    <div class="rp-stat-card"><div class="rp-stat-label">Effective Rate</div><div class="rp-stat-value accent" id="s-rate">8.30%</div><div class="rp-stat-sub">Per annum (flat)</div></div>
+    <div class="rp-stat-card"><div class="rp-stat-label">Interest Rate</div><div class="rp-stat-value accent" id="s-rate">—</div><div class="rp-stat-sub">Starting ROI, per annum</div></div>
   </div>
 
   <div class="rp-section-header">
     <span class="rp-section-title">Amortisation Schedule</span>
-    <span class="rp-section-count" id="row-count">132 instalments</span>
+    <span class="rp-section-count" id="row-count">—</span>
   </div>
 
   <div class="rp-legend">
@@ -1129,7 +1128,6 @@ body.dark .nt-copy-tooltip { background: #f5f5f7; color: #1d1d1f; }
   </div>
 
   <div class="rp-footer">
-    <p>Source: Repayment Schedule.xlsx · Schedule sheet</p>
     <p>All amounts in Indian Rupees (₹) · Reducing balance method · Interest-only moratorium</p>
   </div>
 
@@ -1502,6 +1500,7 @@ function signOut() {
   if (unsubscribe) unsubscribe();
   if (unsubEmployees) unsubEmployees();
   if (unsubRepayment) { unsubRepayment(); unsubRepayment = null; }
+  _rpCloudLoaded = false;
   if (unsubNotes) { unsubNotes(); unsubNotes = null; }
   notesTopics = [];
   employees = [];
@@ -1643,7 +1642,8 @@ function toggleSelect(id) { selectedIds.has(id) ? selectedIds.delete(id) : selec
 function selectAll(secKey) { tasks.filter(t => bucket(t)===secKey).forEach(t => selectedIds.add(t.id)); renderAll(); }
 function clearSelection() { selectedIds.clear(); renderAll(); }
 
-function todayStr() { return new Date().toISOString().slice(0,10); }
+// Local calendar date (not UTC), so the default stays correct between midnight and 5:30 AM IST
+function todayStr() { return toDateStr(new Date()); }
 function openModal(id) {
   editId = id || null;
   document.getElementById('modalTitle').textContent = id ? 'Edit Task' : 'Add New Task';
@@ -1671,6 +1671,7 @@ function openModal(id) {
     toggleDateRange();
   }
   document.getElementById('modalBackdrop').classList.add('show');
+  snapModal('modalBackdrop');
   setTimeout(() => document.getElementById('fTitle').focus(), 100);
 }
 function closeModal() { document.getElementById('modalBackdrop').classList.remove('show'); }
@@ -1682,6 +1683,21 @@ function nudgeModal(backdrop) {
   m.classList.remove('nudge'); void m.offsetWidth; m.classList.add('nudge');
 }
 function closeModalOnBackdrop(e) { if (e.target === e.currentTarget) nudgeModal(e.currentTarget); }
+
+// Esc closes a popup, but asks first if anything was typed since it opened.
+function formSnapshot(backdrop) {
+  return [...backdrop.querySelectorAll('input, textarea, select')]
+    .map(el => (el.type === 'checkbox' ? el.checked : el.value)).join('\u0001');
+}
+function snapModal(id) { const b = document.getElementById(id); if (b) b.dataset.snap = formSnapshot(b); }
+function escCloseModal(id, closeFn) {
+  const b = document.getElementById(id);
+  if (!b || !b.classList.contains('show')) return;
+  const changed = b.dataset.snap !== undefined && formSnapshot(b) !== b.dataset.snap;
+  if (changed && !confirm('Discard what you typed in this popup?')) return;
+  closeFn();
+}
+function anyModalOpen() { return !!document.querySelector('.modal-backdrop.show'); }
 
 function daysDiff(dateStr) {
   const today = new Date(); today.setHours(0,0,0,0);
@@ -1860,9 +1876,13 @@ function showToast(msg, color='#22c55e') {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key==='Escape') { closeModal(); closeRecurModal(); }
-  if (!e.ctrlKey && !e.metaKey && currentTab==='pendency' && document.getElementById('appScreen')?.style.display!=='none' &&
-      document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA') {
+  if (e.key==='Escape') { escCloseModal('modalBackdrop', closeModal); escCloseModal('recurModalBackdrop', closeRecurModal); return; }
+  // N / R shortcuts only from the task list: never while a popup is open (it would wipe the form)
+  // and never while typing in a field or dropdown.
+  const ae = document.activeElement;
+  const typing = ae && (['INPUT','TEXTAREA','SELECT'].includes(ae.tagName) || ae.isContentEditable);
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && !anyModalOpen() && !typing && currentTab==='pendency' &&
+      document.getElementById('appScreen')?.style.display!=='none') {
     if (e.key==='n') openModal();
     if (e.key==='r') openRecurModal();
   }
@@ -1879,6 +1899,7 @@ function openRecurModal() {
   const dl = document.getElementById('recurEmployeeList');
   if (dl) { dl.innerHTML = ''; employees.forEach(e => { const o = document.createElement('option'); o.value = e; dl.appendChild(o); }); }
   document.getElementById('recurModalBackdrop').classList.add('show');
+  snapModal('recurModalBackdrop');
   setTimeout(() => document.getElementById('rfTitle').focus(), 100);
   updateRecurPreview();
 }
@@ -1889,14 +1910,20 @@ function computeOccurrences(startDateStr, durationDays, times, intervalMonths) {
   const occurrences = [];
   const base = new Date(startDateStr + 'T00:00:00');
   for (let i = 0; i < times; i++) {
-    const occStart = new Date(base.getFullYear(), base.getMonth() + (i * intervalMonths), base.getDate());
+    // Clamp to the month's last day: a 31 Jan start gives 28/29 Feb, not 2-3 Mar
+    const y = base.getFullYear(), m = base.getMonth() + (i * intervalMonths);
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    const occStart = new Date(y, m, Math.min(base.getDate(), lastDay));
     const occEnd = new Date(occStart);
     occEnd.setDate(occEnd.getDate() + durationDays - 1);
     occurrences.push({ startDate: toDateStr(occStart), endDate: toDateStr(occEnd), monthIndex: i });
   }
   return occurrences;
 }
-function toDateStr(d) { return d.toISOString().slice(0, 10); }
+// Local YYYY-MM-DD. toISOString() is UTC and, in IST, turned local midnight into the previous day.
+function toDateStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function updateRecurPreview() {
   const startStr = document.getElementById('rfStartDate').value;
@@ -2005,6 +2032,8 @@ function getRepaymentSnapshot() {
 
 let _rpApplying = false;   // guard: prevents save-loop when onSnapshot triggers recalculate
 let _lastRpSavedAt = null; // timestamp of our last save — used to skip our own snapshots on iOS
+let _rpLastAppliedAt = null; // savedAt of the cloud version last applied to the inputs
+let _rpCloudLoaded = false; // no auto-save until the saved schedule has arrived, so blank/unloaded inputs never overwrite it
 const RP_LOCAL_SAVES_KEY = 'repaymentLocalNamedSaves';
 
 function getRepaymentLocalSaves() {
@@ -2106,6 +2135,10 @@ function deleteRepaymentLocal() {
 async function saveRepaymentToCloud(manual = false) {
   if (!auth || !auth.currentUser) return;
   if (_rpApplying) return; // fired by onSnapshot apply — skip to avoid infinite loop
+  if (!_rpCloudLoaded) {
+    if (manual) showToast('Still loading your saved schedule — try again in a moment', '#ef4444');
+    return;
+  }
   const roiNow = parseFloat(document.getElementById('roi').value);
   if (roiNow <= 0 || roiNow > MAX_ROI) {
     if (manual) showToast(`Not saved: ROI must be between 0.01 and ${MAX_ROI}%`, '#ef4444');
@@ -2191,10 +2224,17 @@ function loadRepaymentFromCloud(uid) {
   // ── Live real-time listener — same Firebase pattern as Pendency Tracker ──
   // Saved under the same Google account: users/{uid}/config/repaymentSchedule
   if (unsubRepayment) { unsubRepayment(); unsubRepayment = null; }
+  _rpCloudLoaded = false;
+  _rpLastAppliedAt = null;
   const badge = document.getElementById('rpSyncBadge');
   if (badge) { badge.textContent = '⟳ Syncing…'; badge.style.display = 'inline-flex'; badge.style.color = ''; }
   unsubRepayment = db.collection('users').doc(uid).collection('config').doc('repaymentSchedule')
-    .onSnapshot(docSnap => {
+    // includeMetadataChanges: also notified when a cached snapshot is confirmed by the server,
+    // even if the data is unchanged (e.g. no schedule saved yet).
+    .onSnapshot({ includeMetadataChanges: true }, docSnap => {
+      // A snapshot served only from the local cache may be stale or empty — wait for the server copy
+      if (docSnap.metadata.fromCache && !_rpCloudLoaded) return;
+      _rpCloudLoaded = true;
       if (badge) { badge.textContent = '● Live Sync'; badge.style.display = 'inline-flex'; badge.style.color = ''; }
       if (!docSnap.exists) return; // nothing saved yet — keep defaults
       const incoming = docSnap.data();
@@ -2202,6 +2242,9 @@ function loadRepaymentFromCloud(uid) {
       // (Firestore fires twice per local write: once pending, once committed.)
       // We compare savedAt timestamps — reliable across all browsers including Safari.
       if (incoming.savedAt && incoming.savedAt === _lastRpSavedAt) return;
+      // Metadata-only events repeat a version already applied — don't rebuild the inputs again
+      if (incoming.savedAt && incoming.savedAt === _rpLastAppliedAt) return;
+      _rpLastAppliedAt = incoming.savedAt || null;
       // This snapshot came from a different device/tab — apply it
       _rpApplying = true; // block save inside recalculate during apply
       applyRepaymentData(incoming);
@@ -2278,7 +2321,7 @@ function generatePDF() {
     { label: 'Total Loan',     value: fixRsStr(loan) },
     { label: 'Total Interest', value: fixRsStr(interest) },
     { label: 'Total Outflow',  value: fixRsStr(outflow) },
-    { label: 'Effective Rate', value: fixRsStr(rate) },
+    { label: 'Interest Rate', value: fixRsStr(rate) },
   ];
   const boxW = 64, boxH = 16, boxY = 30, boxGap = 4;
   stats.forEach((s, i) => {
@@ -2409,7 +2452,7 @@ function generatePDF() {
   const safeName = safeRepaymentFileName(savedName);
   const fname = safeName
     ? `${safeName}.pdf`
-    : `Repayment_Schedule_${new Date().toISOString().slice(0,10)}.pdf`;
+    : `Repayment_Schedule_${toDateStr(new Date())}.pdf`;
   doc.save(fname);
 }
 
@@ -2427,7 +2470,6 @@ function onMoraChange() {
   debouncedRecalc();
 }
 
-const DEFAULTS = { roi: 8.30, term: 132, mora: 12, inttPaid: 'Y', disbDate1: '2022-10-31', disbAmt1: 14000000 };
 
 function addDisbRow() {
   disbRowCount++;
@@ -2805,6 +2847,7 @@ function openTopicModal(topicId) {
   ntSelectedColor = existing ? existing.color : NT_COLORS[5];
   buildColorPicker();
   document.getElementById('topicModalBackdrop').classList.add('show');
+  snapModal('topicModalBackdrop');
   setTimeout(() => document.getElementById('ntTopicTitle').focus(), 80);
 }
 
@@ -2824,14 +2867,30 @@ function buildColorPicker() {
 function closeTopicModal() { document.getElementById('topicModalBackdrop').classList.remove('show'); }
 function closeTopicModalOnBackdrop(e) { if (e.target === e.currentTarget) nudgeModal(e.currentTarget); }
 
+// Popups close only after the save succeeds, so a failed save (e.g. no internet) keeps what was typed.
+// ntSaving stops a double click / repeated Enter from creating the same note twice.
+let ntSaving = false;
+// Offline, Firestore queues a write and its promise waits until back online instead of failing.
+// After a few seconds treat it as queued ('pending'); a real rejection still throws.
+function ntSaveWithTimeout(promise, ms = 8000) {
+  return Promise.race([promise.then(() => 'ok'), new Promise(r => setTimeout(() => r('pending'), ms))]);
+}
+function ntSavedToast(result, okMsg) {
+  showToast(result === 'pending' ? 'Saved on this device — will sync when back online' : okMsg,
+            result === 'pending' ? '#f59e0b' : undefined);
+}
+
 async function saveTopic() {
   const title = document.getElementById('ntTopicTitle').value.trim();
   if (!title) { document.getElementById('ntTopicTitle').focus(); return; }
-  closeTopicModal();
+  if (ntSaving) return;
+  ntSaving = true;
   try {
-    await ntSaveTopic(ntEditTopicId, title, ntSelectedColor);
-    showToast(ntEditTopicId ? 'Topic updated ✓' : 'Topic added ✓');
-  } catch(e) { showToast('Error saving topic: ' + e.message, '#ef4444'); }
+    const result = await ntSaveWithTimeout(ntSaveTopic(ntEditTopicId, title, ntSelectedColor));
+    closeTopicModal();
+    ntSavedToast(result, ntEditTopicId ? 'Topic updated ✓' : 'Topic added ✓');
+  } catch(e) { showToast('Not saved — your text is still in the popup. ' + e.message, '#ef4444'); }
+  finally { ntSaving = false; }
 }
 
 // ── Subtopic Modal ─────────────────────────────────────────────────
@@ -2846,6 +2905,7 @@ function openSubtopicModal(topicId, subtopicId) {
   document.getElementById('ntSubDesc').value = existing ? (existing.desc || '') : '';
   document.getElementById('ntSubBody').value = existing ? (existing.body || '') : '';
   document.getElementById('subtopicModalBackdrop').classList.add('show');
+  snapModal('subtopicModalBackdrop');
   setTimeout(() => document.getElementById('ntSubTitle').focus(), 80);
 }
 
@@ -2859,17 +2919,20 @@ async function saveSubtopic() {
   if (!title) { document.getElementById('ntSubTitle').focus(); return; }
   const topic = notesTopics.find(t => t.id === ntEditSubtopicTopicId);
   if (!topic) return;
-  closeSubtopicModal();
+  if (ntSaving) return;
   let updatedSubs;
   if (ntEditSubtopicId) {
     updatedSubs = topic.subtopics.map(s => s.id === ntEditSubtopicId ? { ...s, title, desc, body } : s);
   } else {
     updatedSubs = [...topic.subtopics, { id: ntUid(), title, desc, body }];
   }
+  ntSaving = true;
   try {
-    await ntSaveSubtopics(ntEditSubtopicTopicId, updatedSubs);
-    showToast(ntEditSubtopicId ? 'Subtopic updated ✓' : 'Subtopic added ✓');
-  } catch(e) { showToast('Error saving subtopic: ' + e.message, '#ef4444'); }
+    const result = await ntSaveWithTimeout(ntSaveSubtopics(ntEditSubtopicTopicId, updatedSubs));
+    closeSubtopicModal();
+    ntSavedToast(result, ntEditSubtopicId ? 'Subtopic updated ✓' : 'Subtopic added ✓');
+  } catch(e) { showToast('Not saved — your text is still in the popup. ' + e.message, '#ef4444'); }
+  finally { ntSaving = false; }
 }
 
 // ── Confirm Delete Modal ───────────────────────────────────────────
@@ -3124,8 +3187,8 @@ document.addEventListener('keydown', e => {
     }
   }
   if (e.key === 'Escape') {
-    if (document.getElementById('topicModalBackdrop').classList.contains('show')) closeTopicModal();
-    if (document.getElementById('subtopicModalBackdrop').classList.contains('show')) closeSubtopicModal();
+    escCloseModal('topicModalBackdrop', closeTopicModal);
+    escCloseModal('subtopicModalBackdrop', closeSubtopicModal);
     if (document.getElementById('ntConfirmBackdrop').classList.contains('show')) closeNtConfirmModal();
   }
 });
