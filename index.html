@@ -297,6 +297,8 @@ body.dark .sync-badge { color: #4ade80; background: rgba(34,197,94,.15); }
 .modal-backdrop.show { display: flex; }
 .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; width: 100%; max-width: 520px; box-shadow: var(--shadow-md); animation: slideUp .2s ease; margin: auto; }
 @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal.nudge { animation: modalNudge .3s ease; }
+@keyframes modalNudge { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .modal h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 18px; letter-spacing: -.01em; }
 .form-group { margin-bottom: 13px; }
 .form-group label { display: block; font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
@@ -1672,7 +1674,14 @@ function openModal(id) {
   setTimeout(() => document.getElementById('fTitle').focus(), 100);
 }
 function closeModal() { document.getElementById('modalBackdrop').classList.remove('show'); }
-function closeModalOnBackdrop(e) { if (e.target.id==='modalBackdrop') closeModal(); }
+// Clicking outside a form popup must not throw away what was typed:
+// the popup stays open and gives a small shake. Close with Cancel or Esc.
+function nudgeModal(backdrop) {
+  const m = backdrop.querySelector('.modal');
+  if (!m) return;
+  m.classList.remove('nudge'); void m.offsetWidth; m.classList.add('nudge');
+}
+function closeModalOnBackdrop(e) { if (e.target === e.currentTarget) nudgeModal(e.currentTarget); }
 
 function daysDiff(dateStr) {
   const today = new Date(); today.setHours(0,0,0,0);
@@ -1874,7 +1883,7 @@ function openRecurModal() {
   updateRecurPreview();
 }
 function closeRecurModal() { document.getElementById('recurModalBackdrop').classList.remove('show'); }
-function closeRecurModalOnBackdrop(e) { if (e.target.id === 'recurModalBackdrop') closeRecurModal(); }
+function closeRecurModalOnBackdrop(e) { if (e.target === e.currentTarget) nudgeModal(e.currentTarget); }
 
 function computeOccurrences(startDateStr, durationDays, times, intervalMonths) {
   const occurrences = [];
@@ -2813,7 +2822,7 @@ function buildColorPicker() {
 }
 
 function closeTopicModal() { document.getElementById('topicModalBackdrop').classList.remove('show'); }
-function closeTopicModalOnBackdrop(e) { if (e.target === e.currentTarget) closeTopicModal(); }
+function closeTopicModalOnBackdrop(e) { if (e.target === e.currentTarget) nudgeModal(e.currentTarget); }
 
 async function saveTopic() {
   const title = document.getElementById('ntTopicTitle').value.trim();
@@ -2841,7 +2850,7 @@ function openSubtopicModal(topicId, subtopicId) {
 }
 
 function closeSubtopicModal() { document.getElementById('subtopicModalBackdrop').classList.remove('show'); }
-function closeSubtopicModalOnBackdrop(e) { if (e.target === e.currentTarget) closeSubtopicModal(); }
+function closeSubtopicModalOnBackdrop(e) { if (e.target === e.currentTarget) nudgeModal(e.currentTarget); }
 
 async function saveSubtopic() {
   const title = document.getElementById('ntSubTitle').value.trim();

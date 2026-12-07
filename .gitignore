@@ -1,7 +1,3 @@
-node_modules/
-playwright-report/
-test-results/
-evidence/
 .env
-data/dry-run-manifest.json
 old/
+.claude/
